@@ -16,17 +16,17 @@ import checks
 from router import canonical, key_name
 from world import World
 
-# Config id: (the description a rigpage keys export gives it, Strata 1.2.2's default keys).
+# Config id: Strata 1.2.2's default keys.
 ACTIONS = {
-    "parent_folder": ("opp til mappa over", ("alt+up",)),
-    "history_back": ("tilbake", ("alt+left",)),
-    "history_forward": ("fram igjen", ("alt+right",)),
-    "location": ("skriv eller lim inn en sti", ("ctrl+l",)),
-    "search": ("søk etter filer overalt (hjemmemappa og diskene)", ("ctrl+k",)),
-    "filter": ("filtrer mappa du står i", ("ctrl+f",)),
-    "preview": ("forhåndsvis fila", ("space",)),
-    "toggle_hidden_files": ("vis eller skjul skjulte filer", ("ctrl+h", "ctrl+.")),
-    "copy_path": ("kopier stien til det markerte", ("y",)),
+    "parent_folder": ("alt+up",),
+    "history_back": ("alt+left",),
+    "history_forward": ("alt+right",),
+    "location": ("ctrl+l",),
+    "search": ("ctrl+k",),
+    "filter": ("ctrl+f",),
+    "preview": ("space",),
+    "toggle_hidden_files": ("ctrl+h", "ctrl+."),
+    "copy_path": ("y",),
 }
 # Chords foot, Alacritty, kitty and Ghostty take for their own clipboard: they never arrive
 # here, so Enter counts for them.
@@ -69,7 +69,7 @@ def rows(settings: dict) -> list[dict]:
     own = keymap.get("default", {}) if isinstance(keymap, dict) else {}
     typing = settings.get("type_to_search", True) is not False
     found = []
-    for action, (_, defaults) in ACTIONS.items():
+    for action, defaults in ACTIONS.items():
         entry = own.get(action) if isinstance(own, dict) else None
         if isinstance(entry, list):
             chords = [accelerator(item) for item in entry if isinstance(item, str)]
@@ -93,8 +93,7 @@ def scan(env, notes) -> list[dict]:
 
 
 def chords(data_rows, action: str) -> tuple[str, ...]:
-    names = {action, ACTIONS.get(action, ("",))[0]}
-    return tuple(dict.fromkeys(row["name"] for row in data_rows if row.get("value") in names))
+    return tuple(dict.fromkeys(row["name"] for row in data_rows if row.get("value") == action))
 
 
 class KeysSession:

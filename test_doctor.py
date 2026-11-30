@@ -74,7 +74,7 @@ class StartCheckTests(unittest.TestCase):
         self.assertEqual(check(keys(source="scan", notes=[note])),
                          ["Your keys: read from your config files", f"Keys: {note}"])
         self.assertEqual(check(keys(source="scan")), [])  # a source alone is no issue
-        self.assertEqual(doctor.key_source(keys(source="rigpage")), ["Your keys: from rigpage keys"])
+        self.assertEqual(doctor.key_source(keys(source="file")), ["Your keys: from the file given with --keys"])
         self.assertEqual(doctor.key_source(keys()), [])
 
     def test_a_lesson_with_missing_keys_says_its_steps_show_how_to_add_them(self):

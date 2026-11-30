@@ -35,11 +35,11 @@ from yazi_backend import (
 
 
 ROWS = [
-    {"name": "l", "value": "inn i mappa"},
+    {"name": "l", "value": "enter"},
     {"name": "right", "value": "enter"},
-    {"name": "h", "value": "opp til mappa over"},
-    {"name": "j", "value": "neste fil"},
-    {"name": "space", "value": "marker eller avmarker fila, og gå til neste"},
+    {"name": "h", "value": "leave"},
+    {"name": "j", "value": "arrow next"},
+    {"name": "space", "value": "toggle; arrow 1"},
     {"name": ";", "value": "shell --interactive"},
 ]
 
@@ -83,7 +83,7 @@ class YaziSessionUnitTests(unittest.TestCase):
         self.assertEqual(bindings["mark_one"][0], ("space", ("<Space>",)))
 
     def test_a_rebound_literal_command_resolves_and_a_missing_action_is_inactive(self):
-        rows = [{"name": "ctrl+t", "value": "arrow top"}, {"name": "J", "value": "neste fil"},
+        rows = [{"name": "ctrl+t", "value": "arrow top"}, {"name": "J", "value": "arrow next"},
                 {"name": "q", "value": "quit"}]
         bindings = session_bindings(rows, KEYMAP)
         self.assertEqual(set(bindings), {"top", "next_file"})
@@ -137,7 +137,7 @@ class YaziSessionUnitTests(unittest.TestCase):
     def test_private_keymap_runs_only_table_commands(self):
         keymap = tomllib.loads(session_keymap(session_bindings(YAZI_ROWS, KEYMAP)))["mgr"]["keymap"]
         runs = {json.dumps(entry["run"]) for entry in keymap}
-        self.assertLessEqual(runs, {json.dumps(command) for _, _, command in KEYMAP.values()})
+        self.assertLessEqual(runs, {json.dumps(command) for _, command in KEYMAP.values()})
         self.assertIn({"on": ["g", "g"], "run": "arrow top"}, keymap)
         self.assertIn({"on": ["G"], "run": "arrow bot"}, keymap)
         self.assertIn({"on": ["l"], "run": "plugin trainer-enter"}, keymap)

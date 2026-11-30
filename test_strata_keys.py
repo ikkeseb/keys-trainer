@@ -54,8 +54,8 @@ class RowsTest(unittest.TestCase):
             with self.subTest(settings=settings):
                 self.assertEqual(of(rows(settings), "search"), ["ctrl+k"])
 
-    def test_chords_accept_the_id_or_the_export_description(self):
-        export = [{"name": "ctrl+k", "value": strata_keys.ACTIONS["search"][0]}, *ROWS]
+    def test_chords_accept_the_id_only(self):
+        export = [{"name": "ctrl+f", "value": "search for files everywhere"}, {"name": "ctrl+k", "value": "search"}]
         self.assertEqual(chords(export, "search"), ("ctrl+k",))
 
 

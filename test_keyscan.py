@@ -206,8 +206,6 @@ class ScanTest(unittest.TestCase):
         self.assertIn(("j", "arrow next"), pairs(groups["yazi"]))
         self.assertEqual(groups["desktop"], [])
         self.assertEqual(payload["notes"], [
-            "herdr config not found; using herdr's defaults.",
-            "yazi keymap.toml not found; using yazi's defaults.",
             "Hyprland is not running or did not answer, so there are no desktop keys.",
         ])
 
@@ -222,7 +220,7 @@ class ScanTest(unittest.TestCase):
         hyprland = FakeHyprland(runtime)
         self.addCleanup(hyprland.close)
         payload = keyscan.scan(self.env | {"XDG_RUNTIME_DIR": str(runtime), "HYPRLAND_INSTANCE_SIGNATURE": "test"})
-        self.assertEqual(len(payload["notes"]), 2)
+        self.assertEqual(payload["notes"], [])
         resolved = curriculum.resolve(curriculum.load(), payload, desktop=True)
         lesson = resolved.lesson("split")
         self.assertEqual(lesson.active, lesson.total)
@@ -264,14 +262,14 @@ class ScanTest(unittest.TestCase):
 
 
 class ReadKeysTest(unittest.TestCase):
-    def test_falls_back_to_scan_without_rigpage(self):
+    def test_scans_the_tools_themselves(self):
         scanned = {"groups": [{"id": "herdr", "rows": [{"name": "prefix+v", "value": "split vertical"}]}],
                    "source": "scan", "notes": ["a note"]}
-        with patch("practice.shutil.which", return_value=None), \
-                patch("keyscan.scan", return_value=scanned) as scan, patch("practice.subprocess.run") as run:
+        with patch("keyscan.scan", return_value=scanned) as scan, \
+                patch("shutil.which", return_value="/bin/rigpage"), patch("subprocess.run") as run:
             data = practice.read_keys()
         scan.assert_called_once_with()
-        run.assert_not_called()
+        run.assert_not_called()  # an installed `rigpage` words its rows for people, so it is never asked
         self.assertEqual(data["source"], "scan")
         self.assertEqual(data["notes"], ["a note"])
 
@@ -281,15 +279,6 @@ class ReadKeysTest(unittest.TestCase):
         self.addCleanup(os.unlink, out.name)
         with patch("keyscan.scan") as scan:
             self.assertEqual(practice.read_keys(out.name)["source"], "file")
-        scan.assert_not_called()
-
-    def test_rigpage_is_used_where_installed(self):
-        reply = json.dumps({"groups": []}).encode()
-        with patch("practice.shutil.which", return_value="/bin/rigpage"), patch("keyscan.scan") as scan, \
-                patch("practice.subprocess.run") as run:
-            run.return_value.returncode = 0
-            run.return_value.stdout = reply
-            self.assertEqual(practice.read_keys()["source"], "rigpage")
         scan.assert_not_called()
 
 

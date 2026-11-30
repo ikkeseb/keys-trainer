@@ -281,7 +281,7 @@ SHELL = {
     "cli_description": "Learn your own shortcuts, mostly in private herdr and Yazi sessions: Home, lessons, warm-up.",
     "cli_mode": ("layouts: the layout workshop; check: what this terminal and your keys allow; "
                  "demo: watch lesson 1 play itself (piped: one line per scenario)"),
-    "cli_keys": "read your keys from a JSON export (rigpage keys format) instead of scanning",
+    "cli_keys": "read your keys from a JSON export (the groups keyscan.scan returns) instead of scanning",
     "cli_lesson": "start at this lesson's intro",
     "cli_all": "with demo: the whole self-test",
     "cli_layout": "your keyboard layout; steps whose keys are awkward on it say so (default: %(default)s)",
@@ -396,8 +396,7 @@ START = {
     "comma": ", ",
     "tools": {"herdr": "herdr", "yazi": "Yazi", "shell": "shell", "strata": "Strata", "desktop": "desktop"},
     "source": "Your keys: {source}",
-    "sources": {"scan": "read from your config files", "rigpage": "from rigpage keys",
-                "file": "from the file given with --keys"},
+    "sources": {"scan": "read from your config files", "file": "from the file given with --keys"},
     "note": "Keys: {note}",
     # The launcher, before anything else loads.
     "old_python": ("keys-trainer needs Python 3.11 or newer, and this is Python {version}. "

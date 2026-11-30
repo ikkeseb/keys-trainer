@@ -1,6 +1,6 @@
-"""Find the user's key bindings from the tools themselves, for a user without `rigpage`.
+"""Find the user's key bindings from the tools themselves.
 
-`scan()` returns a payload in the shape of `rigpage keys`: groups `herdr`, `yazi` and `desktop`,
+`scan()` returns the keys payload the trainer reads: groups `herdr`, `yazi` and `desktop`,
 each a list of rows `{"name": chord, "value": action}`, plus `source` ("scan") and `notes`
 (plain sentences on what could not be read). The herdr and yazi groups also carry the tool's
 own `defaults`, so `bind_advice()` can suggest the line that adds a missing key. Everything here only reads: config files, the
@@ -135,7 +135,7 @@ def scan_herdr(env, notes, defaults_out=None) -> list[dict]:
     try:
         own, configured = parse_herdr_config(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        notes.append("herdr config not found; using herdr's defaults.")
+        pass  # never changed: the defaults, as for Strata, and nothing to warn about
     except (OSError, UnicodeError) as error:
         notes.append(f"herdr config could not be read ({error.__class__.__name__}); using herdr's defaults.")
     except tomllib.TOMLDecodeError:
@@ -275,7 +275,7 @@ def scan_yazi(env, notes, defaults_out=None) -> list[dict]:
     try:
         own = tomllib.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        notes.append("yazi keymap.toml not found; using yazi's defaults.")
+        pass  # never changed: the defaults, as for Strata, and nothing to warn about
     except (OSError, UnicodeError) as error:
         notes.append(f"yazi keymap.toml could not be read ({error.__class__.__name__}); using yazi's defaults.")
     except tomllib.TOMLDecodeError:
@@ -418,7 +418,7 @@ def _config_home(env) -> Path:
 
 
 def scan(env=None) -> dict:
-    """The user's bindings in the shape of `rigpage keys`, plus `source` and `notes`."""
+    """The user's bindings as a keys payload, plus `source` and `notes`."""
     env = os.environ if env is None else env
     notes: list[str] = []
     herdr_defaults_, yazi_defaults_ = {}, {}
@@ -470,7 +470,7 @@ def bind_advice(data, card: str, env=None) -> dict:
                       default=default, taken=taken)
     elif tool == "yazi":
         from yazi_backend import KEYMAP
-        literal = KEYMAP.get(action, ("", action, action))[1]  # the user's command, not the trainer's
+        literal = KEYMAP.get(action, (action, action))[0]  # the user's command, not the trainer's
         runs = [part.strip() for part in literal.split(";")]
         on = _defaults(data, "yazi").get(yazi_run(runs)) or []
         default = yazi_chord(on) or ""
@@ -482,7 +482,7 @@ def bind_advice(data, card: str, env=None) -> dict:
         advice.update(path=_home_path(yazi_keymap_path(env), env), line=f"{{ on = {spell(on)}, run = {shown_run} }}",
                       default=default, taken=taken)
     elif tool == "strata":
-        default = next(iter(strata_keys.ACTIONS.get(action, ("", ()))[1]), "")
+        default = next(iter(strata_keys.ACTIONS.get(action, ())), "")
         advice.update(path=_home_path(strata_keys.config_path(env), env), line=f'{action} = ["<Control><Shift>c"]'
                       if action == "copy_path" else f'{action} = ["<key>"]', default=default)
     elif tool == "shell":

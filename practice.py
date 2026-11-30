@@ -6,9 +6,7 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
-import shutil
 import sqlite3
-import subprocess
 import time
 
 
@@ -26,27 +24,12 @@ class Card:
 
 
 def read_keys(path=None):
-    """The user's bindings: a `--keys FILE` export, else `rigpage keys` where it is installed, else a scan of
-    herdr, yazi and Hyprland themselves (`keyscan.scan`). `source` says which ("file", "rigpage", "scan")."""
+    """The user's bindings: a `--keys FILE` export, else a scan of the tools themselves (`keyscan.scan`).
+    `source` says which ("file", "scan")."""
     if path:
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
         source = "file"
-    elif shutil.which("rigpage"):
-        run = subprocess.run(["rigpage", "keys"], capture_output=True, timeout=15)
-        if run.returncode:
-            raise ValueError("rigpage keys failed. Run it in your terminal to check its config.")
-        data = json.loads(run.stdout)
-        source = "rigpage"
-        import shell_backend
-
-        shell_group = next((g for g in data.get("groups", ()) if g.get("id") == "shell"), None)
-        if shell_group is None or not shell_backend.shell_bindings(shell_group.get("rows", ())):
-            extra = shell_backend.scan()
-            if shell_group is not None:
-                shell_group["rows"] = [*shell_group["rows"], *extra]
-            elif extra:
-                data["groups"].append({"id": "shell", "rows": extra})
     else:
         import keyscan
 
@@ -54,13 +37,13 @@ def read_keys(path=None):
     if isinstance(data, dict):
         data["source"] = source
     if not isinstance(data, dict) or not isinstance(data.get("groups"), list):
-        raise ValueError("Expected a rigpage keys export with a groups array.")
+        raise ValueError("Expected a keys export with a groups array.")
     for group in data["groups"]:
         if not (isinstance(group, dict) and isinstance(group.get("id"), str)
                 and isinstance(group.get("rows"), list)
                 and all(isinstance(row, dict) and isinstance(row.get("value"), str)
                         and isinstance(row.get("name"), str) for row in group["rows"])):
-            raise ValueError("Expected rigpage groups with named shortcut rows.")
+            raise ValueError("Expected groups with named shortcut rows.")
     return data
 
 

@@ -96,7 +96,7 @@ keys but cannot do the step for you. It is hidden when Hyprland is not running.
 | `./keys-trainer demo` | Lesson 1 plays itself in a terminal. Piped: one result line per scenario solution. |
 | `./keys-trainer demo --all` | The whole self-test, decoys and chains included. |
 | `./keys-trainer --lesson ID` | Start at one lesson's intro (ids are in the curriculum files, e.g. `split`). |
-| `./keys-trainer --keys FILE` | Read your keys from a JSON export (the `rigpage keys` format) instead of scanning. |
+| `./keys-trainer --keys FILE` | Read your keys from a JSON export (the groups `keyscan.scan()` returns) instead of scanning. |
 | `./keys-trainer --layout us` | Your keyboard layout: `no` (default) or `us`. |
 
 Progress (spaced review per shortcut, lesson stars, layout bests) lives in

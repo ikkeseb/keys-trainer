@@ -25,42 +25,40 @@ from strings import YAZI as TEXT
 from world import World, YaziWorld
 
 
-# The Yazi action table. Each action: (the description a rigpage keys export gives it, the
-# literal command it shows for a rebound key, the command the private keymap runs).
-# Rows resolve by description or literal command; an action the export lacks has no
-# chord and its cards are inactive. Each command was measured in Yazi 26.9.1.
+# The Yazi action table. Each action: (the Yazi command a key row runs, the command the private
+# keymap runs). Rows resolve by command only, never by wording; an action the user has no key for
+# has no chord and its cards are inactive. Each command was measured in Yazi 26.9.1.
 KEYMAP = {
-    "enter_folder": ("inn i mappa", "enter", "plugin trainer-enter"),
-    "leave_folder": ("opp til mappa over", "leave", "plugin trainer-leave"),
-    "next_file": ("neste fil", "arrow next", "arrow next"),
-    "prev_file": ("forrige fil", "arrow prev", "arrow prev"),
-    "top": ("til toppen", "arrow top", "arrow top"),
-    "bottom": ("til bunnen", "arrow bot", "arrow bot"),
-    "toggle_hidden": ("vis eller skjul skjulte filer", "hidden toggle", "hidden toggle"),
-    "filter": ("filtrer lista mens du skriver", "filter --smart", "filter --smart"),
-    "mark_one": ("marker eller avmarker fila, og gå til neste", "toggle; arrow 1", ("toggle", "arrow 1")),
-    "visual": ("marker et område: flytt, så y, x eller d", "visual_mode", "visual_mode"),
-    "escape": ("avslutt markeringsmodus, fjern markeringen eller avbryt søket", "escape", "escape"),
-    "yank": ("kopier det markerte", "yank", "yank"),
-    "cut": ("klipp ut det markerte", "yank --cut", "yank --cut"),
-    "paste": ("lim inn her", "paste", "paste"),
-    "copy_path": ("kopier stien til fila", "copy path", "plugin trainer-copy path"),
-    "copy_filename": ("kopier filnavnet", "copy filename", "plugin trainer-copy filename"),
-    "copy_dirpath": ("kopier stien til mappa", "copy dirpath", "plugin trainer-copy dirpath"),
-    "select_all": ("marker alle", "toggle_all --state=on", "toggle_all --state=on"),
-    "create": ("ny fil (avslutt navnet med / for en mappe)", "create", "create"),
-    "rename": ("gi nytt navn (med flere markert: alle samtidig i editoren)", "rename --cursor=before_ext",
-               "rename --cursor=before_ext"),
-    "trash": ("flytt til papirkurven", "remove", "remove"),
-    "back": ("tilbake til forrige mappe", "back", "plugin trainer-history back"),
-    "forward": ("fram igjen", "forward", "plugin trainer-history forward"),
-    "new_tab": ("ny fane i samme mappe", "tab_create --current", "tab_create --current"),
-    "search_name": ("søk etter filnavn i alle undermapper (fd)", "search --via=fd", "plugin trainer-search fd"),
-    "search_content": ("søk i innholdet i filene (ripgrep)", "search --via=rg", "plugin trainer-search rg"),
-    "jump_zoxide": ("hopp til en mappe du har vært i (zoxide)", "plugin zoxide", "plugin trainer-jump zoxide"),
-    "jump_fzf": ("finn og hopp til en fil eller mappe herfra og ned (fzf)", "plugin fzf", "plugin trainer-jump fzf"),
-    "open": ("åpne", "open", "plugin trainer-open"),
-    "open_with": ("åpne med et program du velger", "open --interactive", "plugin trainer-open interactive"),
+    "enter_folder": ("enter", "plugin trainer-enter"),
+    "leave_folder": ("leave", "plugin trainer-leave"),
+    "next_file": ("arrow next", "arrow next"),
+    "prev_file": ("arrow prev", "arrow prev"),
+    "top": ("arrow top", "arrow top"),
+    "bottom": ("arrow bot", "arrow bot"),
+    "toggle_hidden": ("hidden toggle", "hidden toggle"),
+    "filter": ("filter --smart", "filter --smart"),
+    "mark_one": ("toggle; arrow 1", ("toggle", "arrow 1")),
+    "visual": ("visual_mode", "visual_mode"),
+    "escape": ("escape", "escape"),
+    "yank": ("yank", "yank"),
+    "cut": ("yank --cut", "yank --cut"),
+    "paste": ("paste", "paste"),
+    "copy_path": ("copy path", "plugin trainer-copy path"),
+    "copy_filename": ("copy filename", "plugin trainer-copy filename"),
+    "copy_dirpath": ("copy dirpath", "plugin trainer-copy dirpath"),
+    "select_all": ("toggle_all --state=on", "toggle_all --state=on"),
+    "create": ("create", "create"),
+    "rename": ("rename --cursor=before_ext", "rename --cursor=before_ext"),
+    "trash": ("remove", "remove"),
+    "back": ("back", "plugin trainer-history back"),
+    "forward": ("forward", "plugin trainer-history forward"),
+    "new_tab": ("tab_create --current", "tab_create --current"),
+    "search_name": ("search --via=fd", "plugin trainer-search fd"),
+    "search_content": ("search --via=rg", "plugin trainer-search rg"),
+    "jump_zoxide": ("plugin zoxide", "plugin trainer-jump zoxide"),
+    "jump_fzf": ("plugin fzf", "plugin trainer-jump fzf"),
+    "open": ("open", "plugin trainer-open"),
+    "open_with": ("open --interactive", "plugin trainer-open interactive"),
 }
 # Bound in every session so the user can always move about, whatever the lesson teaches.
 BASE_ACTIONS = ("enter_folder", "leave_folder", "next_file", "prev_file", "escape")
@@ -427,8 +425,8 @@ def _key_step(step):
 def _bindings(rows, actions=tuple(KEYMAP), which=shutil.which):
     """Yield (action, rigpage chord, Yazi key specs, legacy PTY bytes) for each usable row."""
     wanted = set(actions)
-    exact = {value: action for action, names in KEYMAP.items() if action in wanted for value in names[:2]}
-    prefixes = tuple((KEYMAP[action][1] + " ", action) for action in ACTION_TOOLS if action in wanted)
+    exact = {value: action for action, (value, _) in KEYMAP.items() if action in wanted}
+    prefixes = tuple((KEYMAP[action][0] + " ", action) for action in ACTION_TOOLS if action in wanted)
     taken = set()
     for row in rows:
         value = row.get("value")
@@ -576,7 +574,7 @@ def session_bindings(
 
 def session_keymap(bindings: Mapping[str, list[tuple[str, tuple[str, ...]]]]) -> str:
     mgr = [
-        f'  {{ on = {json.dumps(list(keys))}, run = {json.dumps(KEYMAP[action][2])} }},'
+        f'  {{ on = {json.dumps(list(keys))}, run = {json.dumps(KEYMAP[action][1])} }},'
         for action, pairs in bindings.items() for _, keys in pairs
     ]
     inp = [
