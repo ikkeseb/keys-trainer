@@ -214,6 +214,7 @@ class YaziSessionUnitTests(unittest.TestCase):
     def test_the_hook_reports_every_world_field(self):
         for name in YaziWorld.__dataclass_fields__:
             self.assertIn(f"{name} = ", OBSERVE)
+        self.assertNotRegex(OBSERVE, r"cwd\.(is_search|domain)\b")  # deprecation toasts; both are on the url's spec
         self.assertNotIn("is_visual", OBSERVE)  # M9: a deprecation toast; visual is not is_normal
 
     def test_private_keymap_overrides_input_without_clipboard_commands(self):

@@ -119,7 +119,7 @@ Status:children_add(function(self)
     end
     table.sort(selected)
     local filter = current.files.filter
-    local is_search = current.cwd.is_search
+    local is_search = current.cwd.spec.is_search
     local state = {
         cwd = cwd_str,
         hovered = hovered_name,
@@ -136,7 +136,7 @@ Status:children_add(function(self)
         visual = not tab.mode.is_normal,
         history = trainer_history,
         search_via = is_search and trainer_search_via or "",
-        search_query = is_search and tostring(current.cwd.domain or "") or "",
+        search_query = is_search and tostring(current.cwd.spec.domain or "") or "",
         jump_via = trainer_jump_via,
         open_interactive = trainer_open_interactive,
     }
